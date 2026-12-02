@@ -11,7 +11,13 @@ const maxPixelRatio = 2;
 // pixels and stretched to fill the screen.
 let renderScale = 1;
 
+// The window size the camera and the canvas were last made for.
+let sizedWidth = -1;
+let sizedHeight = -1;
+
 function resize() {
+  sizedWidth = window.innerWidth;
+  sizedHeight = window.innerHeight;
   const pixelRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio) * renderScale;
   canvas.width = Math.round(window.innerWidth * pixelRatio);
   canvas.height = Math.round(window.innerHeight * pixelRatio);
@@ -48,6 +54,12 @@ function loop(currentTime) {
   // Capped so a hidden tab coming back doesn't jump the train forward.
   const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
   lastTime = currentTime;
+
+  // A frame can run after the window has changed size but before the resize
+  // event arrives, for example when a page that started at 0 pixels wide
+  // gets its real size. The camera would still be the one for the old size
+  // and the scene would be drawn from nonsense, so catch up first.
+  if (window.innerWidth !== sizedWidth || window.innerHeight !== sizedHeight) resize();
 
   updateMotion(dt);
   updateSmoke(dt);

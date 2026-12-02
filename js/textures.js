@@ -2,7 +2,14 @@
 // reused every frame.
 
 // colorAt(x, y) returns [red, green, blue, alpha], each from 0 to 255.
-function makeTexture(width, height, colorAt) {
+//
+// A page can start while its window is still 0 pixels wide (a background tab,
+// a frame not yet laid out), and sizes worked out from the window are then 0.
+// An image of 0 pixels can be neither created nor drawn, so every image is at
+// least 1 pixel across.
+function makeTexture(requestedWidth, requestedHeight, colorAt) {
+  const width = Math.max(1, Math.floor(requestedWidth));
+  const height = Math.max(1, Math.floor(requestedHeight));
   const texture = document.createElement("canvas");
   texture.width = width;
   texture.height = height;
@@ -26,8 +33,8 @@ function makeTexture(width, height, colorAt) {
 
 function makeCanvas(width, height) {
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = Math.max(1, Math.floor(width));
+  canvas.height = Math.max(1, Math.floor(height));
   return canvas;
 }
 
