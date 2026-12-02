@@ -21,9 +21,9 @@
   <!-- The icon is written inline as a vector, so it needs no image file. -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23151a38'/%3E%3Ccircle cx='22.5' cy='9.5' r='4.5' fill='%23f2ead8'/%3E%3Crect x='3' y='18' width='26' height='9' rx='2.5' fill='%230a0b12'/%3E%3Crect x='6' y='20.5' width='4.5' height='4' fill='%23ffc76e'/%3E%3Crect x='13.75' y='20.5' width='4.5' height='4' fill='%23ffc76e'/%3E%3Crect x='21.5' y='20.5' width='4.5' height='4' fill='%23c98f4a'/%3E%3C/svg%3E">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&display=swap">
+  <!-- Fonts are fetched anonymously even from the same site, so a preload
+       needs crossorigin or the browser would download the file twice. -->
+  <link rel="preload" href="assets/fonts/Manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
