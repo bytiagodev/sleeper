@@ -20,7 +20,9 @@ Everything is measured in metres. The camera stands 12 metres from the track and
 
 Open `index.html` in a browser. The code is plain JavaScript, one file per part of the scene under `js/`, loaded in order by the page.
 
-Two promises have tests in `test/`, which need nothing but Node: that a journey is a single number, and that distance alone decides how big and how fast anything is drawn. Run `node --test`. They also run on every push.
+Four promises have tests in `test/`, which need nothing but Node: that a journey is a single number (down to the order of its landscapes), that distance alone decides how big and how fast anything is drawn, that the train brakes to stop exactly on a station's mark, and that a page opened at 0 pixels wide still starts instead of showing a blank screen. Run `node --test`. They also run on every push.
+
+The page makes no request to any other site: Manrope is served from `assets/fonts/` under its [OFL licence](assets/fonts/Manrope-OFL.txt).
 
 ---
 

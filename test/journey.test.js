@@ -98,3 +98,35 @@ test("a link only counts as a journey when it is a plain whole number", () => {
   assert.equal(parseSeed("abc"), null);
   assert.equal(parseSeed("1234567890"), null);
 });
+
+// The order of the landscapes is what a person sees first, so it is pinned
+// for a spread of journeys, together with the legs that follow the first one.
+// Fixed by hand from what these journeys give today, like journey 4242 above.
+test("these journeys still roll their landscapes in the same order", () => {
+  const expected = {
+    0: { biomes: ["mountains", "city", "mountains"], weather: "clear", legs: [["coast", "mountains"], ["fields", "coast"]] },
+    1: { biomes: ["city", "forest", "fields"], weather: "clear", legs: [["coast", "fields", "city", "mountains"], ["city", "coast", "mountains"]] },
+    7: { biomes: ["coast", "fields", "mountains"], weather: "snow", legs: [["forest", "mountains"], ["fields", "mountains"]] },
+    100: { biomes: ["coast", "mountains"], weather: "snow", legs: [["forest", "city", "mountains", "coast"], ["city", "forest", "coast"]] },
+    2024: { biomes: ["mountains", "forest", "fields"], weather: "snow", legs: [["forest", "coast", "mountains", "fields"], ["city", "fields"]] },
+    999999: { biomes: ["forest", "city", "coast", "forest"], weather: "fog", legs: [["fields", "city", "mountains"], ["forest", "coast", "forest"]] },
+  };
+  for (const [seed, want] of Object.entries(expected)) {
+    const journey = generateJourney(Number(seed));
+    assert.deepEqual(plain(journey.biomes), want.biomes, `journey ${seed}`);
+    assert.equal(journey.weather, want.weather, `journey ${seed}`);
+    const [, first, second] = firstLegs(journey, 3);
+    assert.deepEqual([plain(first.biomes), plain(second.biomes)], want.legs, `journey ${seed}, later legs`);
+  }
+});
+
+test("every journey has two to four landscapes, each with a station choice and a time", () => {
+  for (let seed = 0; seed < 300; seed++) {
+    const journey = generateJourney(seed);
+    const count = journey.biomes.length;
+    assert.ok(count >= 2 && count <= 4, `journey ${seed} has ${count} landscapes`);
+    assert.equal(journey.stations.length, count);
+    assert.equal(journey.biomeSeconds.length, count);
+    for (const seconds of journey.biomeSeconds) assert.ok(seconds >= 50 && seconds <= 80);
+  }
+});
