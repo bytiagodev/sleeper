@@ -6,7 +6,7 @@
 
 ---
 
-A steam train pulls out of a country station at night, crosses a world that is built as it goes, stops at the next platform and disappears into a tunnel. You watch it from the side of the line. Every picture and every sound in it is made by code, and the page loads no image or audio files at all.
+A steam train pulls out of a country station at night, crosses a world that is built as it goes, stops at the next platform and disappears into a tunnel. You watch it from the side of the line. Every picture and every sound in it is made by code, and the page loads no image or audio files at all. Its one font, Manrope, is served from the site itself, so the page makes no request to any other site.
 
 The link above is journey 4242, and it is the same ride for anyone who opens it: the same landscapes, weather, train, stations and passengers. Every journey is a single number like that. **Share** copies the one you are on as a link, and **New journey** picks another.
 
@@ -20,9 +20,16 @@ Everything is measured in metres. The camera stands 12 metres from the track and
 
 Open `index.html` in a browser. The code is plain JavaScript, one file per part of the scene under `js/`, loaded in order by the page.
 
-Four promises have tests in `test/`, which need nothing but Node: that a journey is a single number (down to the order of its landscapes), that distance alone decides how big and how fast anything is drawn, that the train brakes to stop exactly on a station's mark, and that a page opened at 0 pixels wide still starts instead of showing a blank screen. Run `node --test`. They also run on every push.
+Four promises have tests in `test/`, which need nothing but Node:
 
-The page makes no request to any other site: Manrope is served from `assets/fonts/` under its [OFL licence](assets/fonts/Manrope-OFL.txt).
+- A journey is a single number, down to the order of its landscapes.
+- Distance alone decides how big and how fast anything is drawn.
+- The train brakes to stop exactly on a station's mark.
+- A page opened at 0 pixels wide still starts, instead of showing a blank screen.
+
+Run `node --test`. They also run on every push.
+
+Manrope is in `assets/fonts/`, next to its [OFL licence](assets/fonts/Manrope-OFL.txt).
 
 ---
 
