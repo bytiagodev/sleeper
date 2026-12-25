@@ -56,7 +56,7 @@ function createTunnelLayers(mouthX, direction, seed) {
   // the dark bore of the tunnel. In front goes only what is nearer than the
   // rails: the near half of the face, whose opening the train shows through
   // as it goes in, and the hill that covers the train once it is inside.
-  const faceIsVisible = () => (mouthX - travelled) * direction > 0;
+  const faceIsVisible = () => (mouthX - cameraX()) * direction > 0;
 
   const behindTrainLayer = {
     z: hillBackZ,
@@ -572,7 +572,7 @@ function drawTunnelFace(face, mouthX, nearestZ, furthestZ) {
     // distance that lands at this column of the screen.
     const offset = screenX + stripWidth / 2 - window.innerWidth / 2;
     if (offset === 0) continue;
-    const z = ((mouthX - travelled) * camera.focal) / offset;
+    const z = ((mouthX - cameraX()) * camera.focal) / offset;
     if (z < nearestZ || z > furthestZ) continue;
 
     const column = ((z - hillFrontZ) / metresAcross) * face.width;

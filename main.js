@@ -48,6 +48,10 @@ function checkSpeed(dt) {
   }
 }
 
+// Nothing moves while this is set. People who turn on reduced motion start
+// with it on, and can still press Play.
+let isPaused = false;
+
 let lastTime = 0;
 
 function loop(currentTime) {
@@ -59,18 +63,24 @@ function loop(currentTime) {
   // event arrives, for example when a page that started at 0 pixels wide
   // gets its real size. The camera would still be the one for the old size
   // and the scene would be drawn from nonsense, so catch up first.
-  if (window.innerWidth !== sizedWidth || window.innerHeight !== sizedHeight) resize();
+  if (window.innerWidth !== sizedWidth || window.innerHeight !== sizedHeight) {
+    resize();
+    if (isPaused) draw();
+  }
 
-  updateMotion(dt);
-  updateSmoke(dt);
-  updateWeather(dt);
-  updateTimeline(dt);
-  updateSound(dt);
   updateSleep();
-  // Asleep, the screen is already dark: drawing would only keep the
-  // computer busy.
-  if (sleep.state !== "asleep") draw();
-  checkSpeed(dt);
+  if (!isPaused) {
+    updateMotion(dt);
+    updatePan();
+    updateSmoke(dt);
+    updateWeather(dt);
+    updateTimeline(dt);
+    updateSound(dt);
+    // Asleep, the screen is already dark: drawing would only keep the
+    // computer busy.
+    if (sleep.state !== "asleep") draw();
+    checkSpeed(dt);
+  }
 
   requestAnimationFrame(loop);
 }
@@ -119,7 +129,7 @@ shareButton.addEventListener("click", async () => {
   const isTouchScreen = window.matchMedia("(pointer: coarse)").matches;
   if (navigator.share && isTouchScreen) {
     try {
-      await navigator.share({ title: "Sleeper", text: createJourneyLabel(journey), url: location.href });
+      await navigator.share({ title: "Sleeper", text: journeyLabel.textContent, url: location.href });
     } catch {
       // Closing the share menu counts as an error. Nothing to do.
     }
@@ -136,17 +146,18 @@ shareButton.addEventListener("click", async () => {
 const journeyLabel = document.getElementById("journey-label");
 
 function showJourneyLabel() {
-  journeyLabel.textContent = createJourneyLabel(journey);
+  journeyLabel.textContent = createJourneyName(journey, segment.station.name);
   journeyLabel.classList.remove("is-hidden");
 }
 
-// People who turn on reduced motion get a single still frame instead.
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
+// While paused there is no tunnel to wait for: the new journey is just drawn.
 newJourneyButton.addEventListener("click", () => {
-  if (prefersReducedMotion) {
+  if (isPaused) {
+    timeline.stage = "open";
     startJourney(randomSeed());
     showJourneyLabel();
+    updateStationLabel();
+    updatePan();
     draw();
     return;
   }
@@ -156,18 +167,25 @@ newJourneyButton.addEventListener("click", () => {
 
 window.addEventListener("resize", () => {
   resize();
-  if (prefersReducedMotion) draw();
+  if (isPaused) draw();
 });
 
-createGroundPattern();
-createFogTexture();
-resize();
-startJourney(getSeedFromLink() ?? randomSeed());
-showJourneyLabel();
-if (prefersReducedMotion) {
-  // A still frame has nothing happening to hear.
-  soundButton.hidden = true;
+async function start() {
+  // The station signs are painted once, so their lettering has to be here
+  // first. A slow font only holds the scene back for a moment.
+  await Promise.race([
+    document.fonts.load("600 20px Cabin").catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, 1500)),
+  ]);
+  createGroundPattern();
+  createFogTexture();
+  resize();
+  startJourney(getSeedFromLink() ?? randomSeed());
+  showJourneyLabel();
+  updateStationLabel();
+  updatePan();
   draw();
-} else {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true);
   requestAnimationFrame(loop);
 }
+start();

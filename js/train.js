@@ -58,8 +58,10 @@ function getTrainLayout() {
   // let the last carriages run off the left edge.
   let left = (window.innerWidth - screenWidth) / 2;
   if (screenWidth > window.innerWidth * 0.96) {
-    left = window.innerWidth - screenWidth - 12;
+    // Room ahead of the engine for its headlamps.
+    left = window.innerWidth - screenWidth - Math.max(12, window.innerWidth * 0.08);
   }
+  left -= camera.pan * scale;
   return { left, scale, pixel: 1 / scale };
 }
 
@@ -73,6 +75,34 @@ function getTrainFrontX() {
 
 function getTrainTailX() {
   return worldXAt(getTrainLayout().left, camera.trackZ);
+}
+
+// On a phone the train is far longer than the screen, so the camera walks
+// along it: first the sleeping cars, then the engine, and back again.
+const panStops = [
+  { at: 0, along: 1 },
+  { at: 4, along: 1 },
+  { at: 14, along: 0 },
+  { at: 30, along: 0 },
+  { at: 42, along: 1 },
+  { at: 54, along: 1 },
+];
+let panStartedAt = 0;
+
+function updatePan() {
+  const locomotive = getLocomotive();
+  const length = locomotive.x + locomotive.length;
+  const screenMetres = window.innerWidth / camera.pxPerMetre;
+  if (length < screenMetres * 1.5) {
+    camera.pan = 0;
+    return;
+  }
+  const time = (motion.clock - panStartedAt) % panStops[panStops.length - 1].at;
+  const next = panStops.findIndex((stop) => stop.at > time);
+  const from = panStops[next - 1];
+  const to = panStops[next];
+  const progress = easeInOut((time - from.at) / (to.at - from.at));
+  camera.pan = -(length - screenMetres * 0.84) * mix(from.along, to.along, progress);
 }
 
 function trainToScreenX(layout, metres) {
@@ -276,7 +306,7 @@ function drawLettering(text, x, y, sizeMetres, pixel) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(pixel, pixel);
-  ctx.font = `600 ${Math.round(sizeMetres / pixel)}px Georgia, serif`;
+  ctx.font = `600 ${Math.round(sizeMetres / pixel)}px Cabin, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.fillStyle = liningColor;
   ctx.fillText(text, 0, 0);

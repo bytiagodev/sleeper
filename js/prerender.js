@@ -137,7 +137,7 @@ function drawSpacedText(p, text, centerX, height, letterHeight, color) {
   p.save();
   p.translate(centerX, -height);
   p.scale(1 / prerenderPixelsPerMetre, 1 / prerenderPixelsPerMetre);
-  p.font = `600 ${letterHeight * prerenderPixelsPerMetre}px Georgia, serif`;
+  p.font = `600 ${letterHeight * prerenderPixelsPerMetre}px Cabin, system-ui, sans-serif`;
   p.textAlign = "center";
   p.textBaseline = "middle";
   p.fillStyle = color;

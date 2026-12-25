@@ -36,7 +36,7 @@ function updateSleep() {
 
 function wakeUp() {
   if (sleep.state === "awake") return;
-  if (sleep.state === "asleep") setSoundPaused(false);
+  if (sleep.state === "asleep") setSoundPaused(isPaused);
   sleep.state = "awake";
   sleep.fadesAt = null;
   sleepVeil.classList.remove("is-asleep");

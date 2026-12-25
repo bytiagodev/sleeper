@@ -90,6 +90,7 @@ function getStationSeed(index) {
 function startJourney(seed, secondsInDark = 0) {
   journey = generateJourney(seed);
   leg = generateLeg(journey, 0, null);
+  panStartedAt = motion.clock;
   activeWeather = journey.weather;
   trainVehicles = createTrain();
   resetSmoke();
@@ -150,15 +151,12 @@ function updateTimeline(dt) {
 function updateStationLabel() {
   const station = segment.station;
   const atStation = station && (motion.state === "braking" || motion.state === "stopped");
-  if (station && station.isDeparture && motion.state === "stopped") {
-    stationLabel.textContent = `Departing from ${station.name}`;
-    stationLabel.classList.remove("is-hidden");
-  } else if (atStation) {
-    stationLabel.textContent = `Now stopping at ${station.name}`;
-    stationLabel.classList.remove("is-hidden");
-  } else {
-    stationLabel.classList.add("is-hidden");
-  }
+  const isLeaving = station && station.isDeparture && motion.state === "stopped";
+  let text = createJourneyRoute(journey);
+  if (atStation && !isLeaving) text = `Stopping at ${station.name}`;
+  // Setting the same words again would make screen readers repeat them.
+  if (stationLabel.textContent !== text) stationLabel.textContent = text;
+  if (!isLeaving) document.body.classList.add("is-underway");
 }
 
 function getTunnelDarkness() {

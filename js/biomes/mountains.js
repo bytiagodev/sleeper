@@ -31,7 +31,8 @@ function createMountainLayer({
       const outline = [];
       for (let screenX = -6; screenX <= window.innerWidth + 6; screenX += 6) {
         const x = worldXAt(screenX, z);
-        outline.push({ screenX, x, y: baseY - heightAt(x) * scale });
+        const height = heightAt(x);
+        outline.push({ screenX, x, height, y: baseY - height * scale });
       }
       const first = outline[0];
       const last = outline[outline.length - 1];
@@ -48,22 +49,22 @@ function createMountainLayer({
       traceRange();
       ctx.fill();
 
-      // Clip to the mountain so the snow only covers the slopes above the
-      // snow line, not the sky.
+      // Snow hangs from the crest: deepest under the high peaks, thinning
+      // to nothing at the snow line, with a ragged lower edge where it lies
+      // in the gullies.
       if (snowFill) {
-        ctx.save();
-        traceRange();
-        ctx.clip();
+        const snowLine = maxHeight * 0.42;
         ctx.fillStyle = snowFill;
         ctx.beginPath();
-        ctx.moveTo(first.screenX, 0);
-        for (const point of outline) {
-          const snowLine = maxHeight * (0.6 + smoothNoise(point.x / 400, seed + 3) * 0.16);
-          ctx.lineTo(point.screenX, baseY - snowLine * scale);
+        ctx.moveTo(first.screenX, first.y);
+        for (const point of outline) ctx.lineTo(point.screenX, point.y);
+        for (const point of [...outline].reverse()) {
+          const above = Math.max(0, point.height - snowLine);
+          const gully = layeredNoise((point.x / peakSpacing) * 9, seed + 3, 3);
+          ctx.lineTo(point.screenX, point.y + above * (0.2 + gully * 0.75) * scale);
         }
-        ctx.lineTo(last.screenX, 0);
+        ctx.closePath();
         ctx.fill();
-        ctx.restore();
       }
 
       // The moon is on the right, so only slopes facing right catch its light.
@@ -112,7 +113,7 @@ function createMountainLayers(seed) {
     color: "#0e1130",
     sharpPeaks: true,
     rimAlpha: 0.22,
-    snowColor: snowing ? "#4d5588" : null,
+    snowColor: snowing ? "#8d97c8" : null,
   });
   const middleRange = createMountainLayer({
     seed: seed + 2,
@@ -122,7 +123,7 @@ function createMountainLayers(seed) {
     color: "#0a0d24",
     sharpPeaks: true,
     rimAlpha: 0.14,
-    snowColor: snowing ? "#323966" : null,
+    snowColor: snowing ? "#5d679c" : null,
   });
   const foothills = createMountainLayer({
     seed: seed + 3,

@@ -18,6 +18,7 @@ const camera = {
   pxPerMetre: 0, // at the track
   horizonY: 0,
   railY: 0, // top of the near rail, where the wheels sit
+  pan: 0, // metres the camera has walked along the train from its usual spot
 };
 
 // How far the train has gone, in metres. The camera moves with it.
@@ -27,14 +28,16 @@ function updateCamera() {
   const width = window.innerWidth;
   const height = window.innerHeight;
 
-  camera.pxPerMetre = Math.min(height * 0.034, width * 0.07);
+  // A tall screen has room below the rails, and needs it for the buttons.
+  const railAt = height > width * 1.2 ? 0.7 : 0.8;
+
+  camera.pxPerMetre = Math.min(height * 0.034, width * 0.064);
   camera.focal = camera.pxPerMetre * camera.trackZ;
 
-  // The horizon is placed so that the near rail lands at 80% of the screen
-  // height.
+  // The horizon is placed so that the near rail lands at that height.
   const nearRailZ = camera.trackZ - gauge / 2;
   const groundBelowHorizon = (camera.height * camera.focal) / nearRailZ;
-  camera.horizonY = Math.round(height * 0.8 - groundBelowHorizon);
+  camera.horizonY = Math.round(height * railAt - groundBelowHorizon);
   camera.railY = groundYAt(nearRailZ) - railHeight * scaleAt(nearRailZ);
 }
 
@@ -51,8 +54,12 @@ function zAtGroundY(screenY) {
   return (camera.height * camera.focal) / (screenY - camera.horizonY);
 }
 
+function cameraX() {
+  return travelled + camera.pan;
+}
+
 function screenXAt(worldX, z) {
-  return window.innerWidth / 2 + (worldX - travelled) * scaleAt(z);
+  return window.innerWidth / 2 + (worldX - cameraX()) * scaleAt(z);
 }
 
 // worldX along the line, z from the camera, height above the ground, all in
@@ -62,7 +69,7 @@ function projectPoint(worldX, z, height) {
 }
 
 function worldXAt(screenX, z) {
-  return travelled + (screenX - window.innerWidth / 2) / scaleAt(z);
+  return cameraX() + (screenX - window.innerWidth / 2) / scaleAt(z);
 }
 
 // The line is divided into numbered slots of a fixed length. What stands in a
@@ -92,7 +99,7 @@ function fillShape(corners) {
 
 function drawWorldText(text, x, z, height, sizeMetres, color) {
   const point = projectPoint(x, z, height);
-  ctx.font = `600 ${sizeMetres * scaleAt(z)}px Georgia, serif`;
+  ctx.font = `600 ${sizeMetres * scaleAt(z)}px Cabin, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = color;

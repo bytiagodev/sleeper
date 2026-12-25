@@ -94,13 +94,7 @@ function createLoneTreeLayer(seed, z) {
         const trunkWidth = Math.max(1, 0.5 * scale);
         ctx.rect(treeX - trunkWidth / 2, baseY - treeHeight / 2, trunkWidth, treeHeight / 2);
 
-        for (let i = 0; i < 5; i++) {
-          const circleX = treeX + (random() - 0.5) * treeHeight * 0.55;
-          const circleY = baseY - treeHeight * (0.55 + random() * 0.3);
-          const radius = treeHeight * (0.17 + random() * 0.1);
-          ctx.moveTo(circleX + radius, circleY);
-          ctx.arc(circleX, circleY, radius, 0, Math.PI * 2);
-        }
+        traceCrown(ctx, treeX, baseY, treeHeight, random);
       });
       ctx.fill();
     },
@@ -176,12 +170,23 @@ function traceHedgerowTree(path, treeX, baseY, scale, random) {
   const height = (8 + random() * 5) * scale;
   const trunkWidth = 0.5 * scale;
   path.rect(treeX - trunkWidth / 2, baseY - height * 0.55, trunkWidth, height * 0.55);
-  for (let i = 0; i < 6; i++) {
-    const radius = height * (0.16 + random() * 0.1);
-    const circleX = treeX + (random() - 0.5) * height * 0.6;
-    const circleY = baseY - height * (0.55 + random() * 0.32);
-    path.moveTo(circleX + radius, circleY);
-    path.arc(circleX, circleY, radius, 0, Math.PI * 2);
+  traceCrown(path, treeX, baseY, height, random);
+}
+
+// The leaves of an oak: one broad mass with clumps all round its edge, wider
+// than it is tall.
+function traceCrown(path, treeX, baseY, height, random) {
+  const middleY = baseY - height * 0.62;
+  const reach = height * (0.3 + random() * 0.08);
+  path.moveTo(treeX + reach, middleY);
+  path.ellipse(treeX, middleY, reach, height * 0.27, 0, 0, Math.PI * 2);
+  for (let i = 0; i < 13; i++) {
+    const angle = ((i + random() * 0.7) / 13) * Math.PI * 2;
+    const clumpX = treeX + Math.cos(angle) * reach * (0.85 + random() * 0.25);
+    const clumpY = middleY + Math.sin(angle) * height * 0.24;
+    const radius = height * (0.07 + random() * 0.07);
+    path.moveTo(clumpX + radius, clumpY);
+    path.arc(clumpX, clumpY, radius, 0, Math.PI * 2);
   }
 }
 

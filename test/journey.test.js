@@ -21,7 +21,7 @@ function loadScripts(...files) {
   return context;
 }
 
-const { generateJourney, generateLeg, createJourneyLabel, parseSeed } = loadScripts("js/random.js", "js/journey.js");
+const { generateJourney, generateLeg, createJourneyName, createJourneyRoute, parseSeed } = loadScripts("js/random.js", "js/journey.js");
 
 // Objects made inside the scripts belong to another realm, which strict
 // comparison counts as a difference. Copying them through JSON leaves only
@@ -65,7 +65,8 @@ test("journey 4242 is still the ride it always was", () => {
   assert.deepEqual(plain(journey.train), { carriages: 2, livery: 2 });
   assert.deepEqual(plain(journey.stations), [true, false, false]);
   assert.deepEqual(rounded(journey.biomeSeconds), [53.099, 78.276, 66.516]);
-  assert.equal(createJourneyLabel(journey), "the 22:54 through the high passes, in falling snow");
+  assert.equal(createJourneyName(journey, "Larkspur"), "The 22:54 from Larkspur");
+  assert.equal(createJourneyRoute(journey), "Mountains, farmland and coast, in the snow");
 
   const [, second, third] = firstLegs(journey, 3);
   assert.deepEqual(plain(second.biomes), ["city", "coast"]);
@@ -128,5 +129,17 @@ test("every journey has two to four landscapes, each with a station choice and a
     assert.equal(journey.stations.length, count);
     assert.equal(journey.biomeSeconds.length, count);
     for (const seconds of journey.biomeSeconds) assert.ok(seconds >= 50 && seconds <= 80);
+  }
+});
+
+test("the words name every landscape in order, and the weather", () => {
+  const names = { city: "city", forest: "forest", fields: "farmland", coast: "coast", mountains: "mountains" };
+  for (let seed = 0; seed < 300; seed++) {
+    const journey = generateJourney(seed);
+    const route = createJourneyRoute(journey);
+    assert.ok(!route.includes("undefined"), route);
+    assert.match(route, /^[A-Z].*, (under a clear sky|in the rain|in the snow|in fog)$/);
+    const words = route.toLowerCase().split(/, | and /);
+    assert.deepEqual(words.slice(0, -1), plain(journey.biomes).map((biome) => names[biome]), `journey ${seed}`);
   }
 });

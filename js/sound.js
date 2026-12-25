@@ -467,9 +467,11 @@ function setSoundOn(on) {
   sound.on = on;
   if (on && !sound.context) startSound();
   if (on) catchUpSound();
-  if (on) sound.context.resume();
+  // While the scene is paused there is nothing to hear yet: Play starts both.
+  if (on && !sound.paused) sound.context.resume();
   else if (sound.context) sound.context.suspend();
   soundButton.textContent = on ? "Sound: on" : "Sound: off";
+  document.body.classList.toggle("has-sound", on);
 }
 
 // The volume slider runs from 0 to 1. It is squared, because loudness is

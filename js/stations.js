@@ -430,19 +430,20 @@ function prerenderCanopyValance(length) {
   });
 }
 
+// On tall posts, so the name shows above the engine that stops in front of it.
 function prerenderNameBoard(name) {
-  return prerender(3.4, 2.5, (p) => {
+  return prerender(3.4, 4.6, (p) => {
     p.fillStyle = "#0b0c12";
-    p.fillRect(0.3, -2.4, 0.1, 2.4);
-    p.fillRect(3.0, -2.4, 0.1, 2.4);
+    p.fillRect(0.3, -4.5, 0.1, 4.5);
+    p.fillRect(3.0, -4.5, 0.1, 4.5);
     p.fillStyle = stationGreen;
-    p.fillRect(0, -2.45, 3.4, 0.75);
+    p.fillRect(0, -4.55, 3.4, 0.75);
     p.strokeStyle = goldLining;
     p.lineWidth = 0.04;
-    p.strokeRect(0.08, -2.37, 3.24, 0.59);
-    drawSpacedText(p, name.toUpperCase(), 1.7, 2.07, 0.3, creamPaint);
+    p.strokeRect(0.08, -4.47, 3.24, 0.59);
+    drawSpacedText(p, name.toUpperCase(), 1.7, 4.17, 0.32, creamPaint);
     p.fillStyle = "rgba(175, 190, 240, 0.4)";
-    p.fillRect(0, -2.45, 3.4, 0.025);
+    p.fillRect(0, -4.55, 3.4, 0.025);
   });
 }
 

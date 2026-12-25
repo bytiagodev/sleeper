@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sleeper</title>
-  <meta name="description" content="A night train you watch from outside. Every journey is different: stations, tunnels, five landscapes and four weathers. Everything you see and hear is made by code.">
+  <meta name="description" content="A steam train crosses the night, seen from beside the line. Code draws the stations, tunnels, landscapes and weather, and makes the sound. Each new journey is different.">
   <meta name="theme-color" content="#090b18">
   <meta name="color-scheme" content="dark">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sleeper">
-  <meta property="og:description" content="A night train you watch from outside. Every journey is different: stations, tunnels, five landscapes and four weathers. Everything you see and hear is made by code.">
+  <meta property="og:description" content="A steam train crosses the night, seen from beside the line. Code draws the stations, tunnels, landscapes and weather, and makes the sound. Each new journey is different.">
   <meta property="og:url" content="https://bytiagodev.github.io/sleeper/">
-  <meta property="og:image" content="https://bytiagodev.github.io/sleeper/og.jpg">
+  <meta property="og:image" content="https://bytiagodev.github.io/sleeper/og.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A sleeper train standing at a city station at night">
+  <meta property="og:image:alt" content="A steam train with two sleeping cars at a country station on a snowy night, under the title Sleeper">
   <meta name="twitter:card" content="summary_large_image">
 
   <!-- The icon is written inline as a vector, so it needs no image file. -->
@@ -23,41 +23,46 @@
 
   <!-- Fonts are fetched anonymously even from the same site, so a preload
        needs crossorigin or the browser would download the file twice. -->
-  <link rel="preload" href="assets/fonts/Manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Cabin-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="scene" role="img" aria-label="A lit night train crossing a generated landscape"></canvas>
   <noscript><p class="noscript">Sleeper draws and plays everything with JavaScript, so it needs it turned on.</p></noscript>
+  <header class="title">
+    <h1>Sleeper</h1>
+    <p>A night train, drawn and played by code. Each new journey is different.</p>
+    <button id="start-sound" class="sign" type="button">Turn on the sound</button>
+    <a href="https://bytiago.com/en/">By Tiago Teixeira</a>
+  </header>
   <div id="sleep-veil" class="sleep-veil" aria-hidden="true"></div>
   <div class="chrome">
     <div class="labels">
-      <p id="journey-label" class="is-hidden" aria-live="polite"></p>
-      <p id="station-label" class="is-hidden" aria-live="polite"></p>
+      <p id="journey-label" aria-live="polite"></p>
+      <p id="station-label" aria-live="polite"></p>
     </div>
     <div class="buttons">
       <div id="sound-control" class="sound-control">
-        <button id="sound-toggle" class="pill" type="button" aria-expanded="false" aria-controls="sound-panel">Sound: off</button>
+        <button id="sound-toggle" class="sign" type="button" aria-expanded="false" aria-controls="sound-panel">Sound: off</button>
         <div id="sound-panel" class="sound-panel">
-          <div class="panel-row">
-            <label class="panel-label" for="volume">Volume</label>
-            <input id="volume" type="range" min="0" max="100" step="1" value="100">
-          </div>
-          <div class="panel-row" role="group" aria-labelledby="sleep-label">
-            <span id="sleep-label" class="panel-label">Sleep</span>
+          <label for="volume">Volume</label>
+          <input id="volume" type="range" min="0" max="100" step="1" value="100">
+          <div role="group" aria-labelledby="sleep-label">
+            <p id="sleep-label">Fade out after</p>
             <div class="choices">
-              <button type="button" data-sleep-minutes="0" aria-pressed="true">Off</button>
-              <button type="button" data-sleep-minutes="15" aria-pressed="false" aria-label="15 minutes">15m</button>
-              <button type="button" data-sleep-minutes="30" aria-pressed="false" aria-label="30 minutes">30m</button>
-              <button type="button" data-sleep-minutes="60" aria-pressed="false" aria-label="1 hour">1h</button>
+              <button type="button" data-sleep-minutes="0" aria-pressed="true">Never</button>
+              <button type="button" data-sleep-minutes="15" aria-pressed="false">15 min</button>
+              <button type="button" data-sleep-minutes="30" aria-pressed="false">30 min</button>
+              <button type="button" data-sleep-minutes="60" aria-pressed="false">1 hour</button>
             </div>
             <p id="sleep-status" class="panel-note" aria-live="polite"></p>
           </div>
-          <button id="sound-off" class="panel-quiet" type="button">Turn sound off</button>
+          <button id="sound-off" class="sign" type="button">Turn the sound off</button>
         </div>
       </div>
-      <button id="share" class="pill" type="button">Share</button>
-      <button id="new-journey" class="pill" type="button">New journey</button>
+      <button id="pause" class="sign" type="button">Pause</button>
+      <button id="share" class="sign" type="button">Share</button>
+      <button id="new-journey" class="sign" type="button">New journey</button>
     </div>
   </div>
   <!-- Plain scripts in order, not modules, so the page also runs when

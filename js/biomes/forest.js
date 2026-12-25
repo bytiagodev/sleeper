@@ -24,8 +24,12 @@ function tracePine(path, centerX, baseY, width, height, random) {
     path.lineTo(centerX + layer.rightReach * 0.6, layer.tipY - notchRise);
     path.lineTo(centerX + layer.rightReach, layer.tipY);
   }
-  path.lineTo(centerX + width * 0.04, baseY);
-  path.lineTo(centerX - width * 0.04, baseY);
+  // The lowest branches end level, and a bare trunk stands on the ground.
+  const skirtY = top + height * 0.9;
+  path.lineTo(centerX + width * 0.06, skirtY);
+  path.lineTo(centerX + width * 0.06, baseY);
+  path.lineTo(centerX - width * 0.06, baseY);
+  path.lineTo(centerX - width * 0.06, skirtY);
   for (const layer of [...layers].reverse()) {
     path.lineTo(centerX - layer.leftReach, layer.tipY);
     path.lineTo(centerX - layer.leftReach * 0.6, layer.tipY - notchRise);
